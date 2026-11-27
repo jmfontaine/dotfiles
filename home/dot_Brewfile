@@ -74,6 +74,7 @@ cask "mixed-in-key-live", args: { require_sha: false }     # Key and BPM realtim
 cask "nordvpn", args: { require_sha: false }               # VPN client
 cask "notion"                                              # Content management and productivity platform
 cask "orbstack"                                            # Docker Desktop replacement
+cask "stablyai/orca/orca", trusted: true                   # AI agents IDE
 cask "paulxstretch"                                        # Extreme audio time stretching
 cask "postico"                                             # PostgreSQL client
 cask "qobuz-downloader"                                    # Qobuz file downloader
