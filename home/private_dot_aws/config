@@ -3,3 +3,14 @@
 # both referenced by ID so renames don't break them (`op --account` doesn't take names).
 credential_process = sh -c "op item get 3tsf53o4x25flznn7576r44lyu --account TSFFD6NV2BCAZMR3GGOJGDCU2I --format json | jq '{Version: 1, AccessKeyId: (.fields[] | select(.label == \"access key id\").value), SecretAccessKey: (.fields[] | select(.label == \"secret access key\").value)}'"
 region             = us-east-2
+
+[profile moxieforge-management]
+sso_session    = moxieforge
+sso_account_id = 116717473432
+sso_role_name  = AdministratorAccess
+region         = us-east-2
+
+[sso-session moxieforge]
+sso_start_url           = https://d-9a67414616.awsapps.com/start
+sso_region              = us-east-2
+sso_registration_scopes = sso:account:access
