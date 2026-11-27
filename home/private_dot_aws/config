@@ -14,3 +14,10 @@ region         = us-east-2
 sso_start_url           = https://d-9a67414616.awsapps.com/start
 sso_region              = us-east-2
 sso_registration_scopes = sso:account:access
+
+# Read-only, 8-hour sessions: enough for local plans, which take no state lock.
+[profile moxieforge-management-readonly]
+sso_session    = moxieforge
+sso_account_id = 116717473432
+sso_role_name  = ReadOnlyAccess
+region         = us-east-2
