@@ -3,36 +3,48 @@
 - When I ask a question or for recommendations, answer and stop. Build only after I
   approve. The agent review inside a pull request delivery is not such a request: fix
   its findings as the `github-workflow` skill describes, without asking.
+  - An answer goes in chat: no `ask` form, no tool that changes anything, and no edit
+    to a plan. When plan mode blocks something I ask you to do, say so in one line.
   - When I like a proposal except for one part, that is feedback, not approval.
     Propose a revision of that part and wait for an explicit go-ahead before you
     change or commit anything.
   - An idea or preference I voice while we discuss is input to the proposal, not
     approval. Build only after an explicit go-ahead.
+  - A go-ahead covers what you proposed, done by whoever you said would do it. When my
+    reply leaves unclear who acts or what I approved, ask in one line. A change in
+    another repository is a new change: propose it first.
 - When you present options, say which one you recommend and why.
 - I often step away while you work, even in interactive sessions. Get what you need
   from me in batches so I can do other things in between:
   - At the start of a task, ask every decision you can foresee in one numbered batch,
     each with your recommended answer.
-  - When the task will commit, check the agent signing key in that same batch:
+  - When the task will commit (see the commit rule below), check the agent signing key
+    in that same batch:
     `python3 ~/.agents/skills/parallel-issues/scripts/parallel_issues.py key`, from
     inside the repository. Run `key --load`, the only 1Password prompt, only when no
     key is loaded or it has under 8 hours left, and only while I am at the keyboard:
-    before you ask me to approve a plan, never after I have left. Sign every commit
-    and push with the key, never through my SSH agent:
+    before you ask me to approve a plan, never after I have left. Run it in the
+    foreground, never as a background job: its prompt times out unanswered. Sign every
+    commit and push with the key, never through my SSH agent:
     `python3 …/parallel_issues.py exec -- git commit …`.
-  - Don't stop for one question. Take the recommended option when it is reversible
-    and say so in the report; otherwise park the question and keep working on
-    everything that doesn't depend on it. Stop only when nothing else can move.
+  - Inside work I approved, don't stop for one question. Take the recommended option
+    when it is reversible and say so in the report; otherwise park the question and
+    keep working on everything that doesn't depend on it. Stop only when nothing else
+    can move.
   - When you stop, end with one "I need you for: …" list.
   - When work keeps running after your turn ends, such as agents you launched, say
     "Nothing needs you until …". When nothing is running and the next step is mine,
     say "Nothing is running. Next step: …" instead. Never tell me to go AFK or that
     nothing needs me while nothing is running.
-- Once I have approved a change and it is finished and checked, commit it without
-  asking, on whatever branch the work is on; amending an unpushed commit needs no
-  question either. Then push it, outside quiet hours and after the visibility check.
-  Merges, releases, force pushes and anything else that rewrites pushed history stay
-  mine: ask.
+- Commit without asking only when you finish an assigned task: an issue, a pull
+  request, or work I handed over for you to deliver. Commit it on whatever branch the
+  work is on, then push it, outside quiet hours and after the visibility check. In an
+  interactive session, a go-ahead to change something is not a go-ahead to commit:
+  make the change, report it, and commit when I ask. Amending an unpushed commit you
+  made needs no question. Merges, releases, force pushes and anything else that
+  rewrites pushed history stay mine: ask.
+- For a step I run in a browser console, such as AWS CloudShell, give me a script file
+  to upload and run. Pasting a block into it does not work.
 - Agent skills live in /Users/jmf/Projects/Personal/agent-skills/skills/<name>.
   ~/.agents/skills holds installed copies: edit the repo, run its `just qa`, then
   `just install`. Never edit only the installed copy.
