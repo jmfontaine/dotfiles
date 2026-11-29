@@ -19,10 +19,8 @@
   wta = "!f() { git worktree add $1 -b $1; }; f"
 
 [agent]
-  # parallel-issues: omp overlay for unattended workers, the command that
-  # `status --wait` runs to notify me (title as argument, report on stdin), and the
-  # program agents sign with, which refuses during quiet hours (see quiet-hours).
-  notifyCommand = ~/.local/bin/notify-pushover
+  # parallel-issues: omp overlay for unattended workers, and the program agents
+  # sign with, which refuses during quiet hours (see quiet-hours).
   ompConfig     = ~/.omp/agent/worker.yml
   sshProgram    = quiet-hours-ssh-keygen
 

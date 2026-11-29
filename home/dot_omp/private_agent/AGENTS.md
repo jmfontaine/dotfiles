@@ -23,10 +23,7 @@
   - Don't stop for one question. Take the recommended option when it is reversible
     and say so in the report; otherwise park the question and keep working on
     everything that doesn't depend on it. Stop only when nothing else can move.
-  - When you stop, end with one "I need you for: …" list. Send the same list to my
-    phone (`parallel_issues.py notify "<short title>"`, from inside the repository,
-    with the list on standard input) when the turn ran 5 minutes or more since my
-    last message, or when the stop blocks work that ran unattended.
+  - When you stop, end with one "I need you for: …" list.
   - When work keeps running after your turn ends, such as agents you launched, say
     "Nothing needs you until …". When nothing is running and the next step is mine,
     say "Nothing is running. Next step: …" instead. Never tell me to go AFK or that
