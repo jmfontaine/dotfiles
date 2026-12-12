@@ -3,14 +3,14 @@
 # not load it.
 #
 # Workers write code with Opus, so their pre-commit reviewer comes from another model
-# family: GPT-6.1 Sol shares fewer of the author's blind spots, and it bills to the
+# family: GPT-6.3 Astra shares fewer of the author's blind spots, and it bills to the
 # ChatGPT quota instead of the Claude weekly limit that the workers' main loops already
 # drain. The comma list is a per-spawn fallback chain: once ChatGPT quota runs out,
 # reviews continue on Opus, which unlike the interactive fallback (Fable) doesn't draw
 # on the separate Fable cap overnight.
 task:
   agentModelOverrides:
-    reviewer: "openai-codex/gpt-6.1-sol:xhigh, anthropic/claude-opus-5-5:high"
+    reviewer: "openai-codex/gpt-6.3-astra:xhigh, anthropic/claude-opus-5-5:high"
 # Workers report through the launcher's watcher, and the supervising session tells
 # the user when they are needed, so workers never notify on their own.
 completion:
@@ -20,8 +20,9 @@ ask:
 error:
   notify: "off"
 # Switch models only when a quota runs out. With the default (`any`), one connection
-# error moved a worker's main loop to GPT-6.1 Sol for the rest of its session, so its
-# code was then reviewed by the same model family. Other errors retry the same model.
+# error moved a worker's main loop to its GPT fallback for the rest of its session, so
+# its code was then reviewed by the same model family. Other errors retry the same
+# model.
 retry:
   fallbackOn: usage-limit
 # Opus has a 1M window, so the default trigger (window less a 15% reserve) never fired:

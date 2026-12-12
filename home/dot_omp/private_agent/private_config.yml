@@ -96,12 +96,15 @@ claudeResets:
   autoRedeemWeekly: "yes"
   autoRedeemFable: "yes"
 
-# Reviews come from another model family than the Opus author: GPT-6.1 Sol shares fewer
-# of its blind spots and bills to the ChatGPT quota. Fable takes over once that quota
-# runs out. worker.yml keeps its own chain for unattended workers.
+# Reviews come from another model family than the Opus author: GPT-6.3 Astra shares
+# fewer of its blind spots and bills to the ChatGPT quota. Astra rather than Sol: since
+# 6.3, OpenAI counts Astra against the plan allowance at about Sol's rate (its estimate
+# is 18-150 messages per five-hour window on Plus, against 17-180 for GPT-6.2 Sol). Go
+# back to `openai-codex/gpt-6.2-sol:xhigh` if OpenAI withdraws that. Fable takes over
+# once the ChatGPT quota runs out. worker.yml keeps its own chain for unattended workers.
 task:
   agentModelOverrides:
-    reviewer: "openai-codex/gpt-6.1-sol:xhigh, anthropic/claude-fable-5-2:xhigh"
+    reviewer: "openai-codex/gpt-6.3-astra:xhigh, anthropic/claude-fable-5-2:xhigh"
 
 modelRoles:
   # Opus 5.5: newer and cheaper than Opus 5 ($4/$20 vs $5/$25 per MTok).
@@ -109,6 +112,11 @@ modelRoles:
   # thinking keeps easy turns short. Shares the general `anthropic:7d`
   # bucket with plan/task; only Fable has its own weekly-scoped cap
   # (`anthropic:7d:fable`).
+  # Not GPT-6.3 Astra, although OpenAI tripled its allowance in December 2026.
+  # Its system card reports that it more often proceeds without asking when
+  # permission is required, and `approvalMode: yolo` leaves the rules in
+  # AGENTS.md as the only brake on the main loop. Its window is 272K against
+  # Opus's 1M, and omp 19.5.1 has no authored pricing or compat rules for it.
   default: anthropic/claude-opus-5-5:high
 
   # Fable 5.2 plans: Anthropic reports good results with it as planner and
@@ -155,25 +163,28 @@ modelRoles:
 
   # Cross-vendor by design: a Claude advisor shares blind spots with a
   # Claude default, which is the correlated-failure case a watchdog exists
-  # to catch. GPT-6.1 Sol: near GPT-6 Astra at $2/$10.
-  advisor: openai-codex/gpt-6.1-sol:high
+  # to catch. GPT-6.2 Sol rather than GPT-6.3 Astra: the final reviewer
+  # follows a whole run, and Sol's 500K window (Astra: 272K) means fewer
+  # advisor compactions.
+  advisor: openai-codex/gpt-6.2-sol:high
 
 retry:
   modelFallback: true
   fallbackChains:
     # Fire on ordinary 429s and provider errors, not only quota exhaustion.
-    # Fallbacks keep the primary's effort. GPT-6 has no Terra tier, so
-    # 6.1 Sol covers both the old Sol and Terra slots; Astra ($10/$50)
-    # matches Fable's tier for `slow`.
+    # Fallbacks keep the primary's effort. GPT-6.2 Sol stands in for Opus,
+    # Sonnet and Fable as planner: its 500K window takes over a long session
+    # where GPT-6.3 Astra's 272K would have to compact first. Astra stands in
+    # for Fable only on `slow`, where depth matters more than window.
     default:
-      - openai-codex/gpt-6.1-sol:high
+      - openai-codex/gpt-6.2-sol:high
       - anthropic/claude-sonnet-5-5:high
     plan:
-      - openai-codex/gpt-6.1-sol:xhigh
+      - openai-codex/gpt-6.2-sol:xhigh
     slow:
-      - openai-codex/gpt-6-astra:xhigh
+      - openai-codex/gpt-6.3-astra:xhigh
     task:
-      - openai-codex/gpt-6.1-sol:high
+      - openai-codex/gpt-6.2-sol:high
       - anthropic/claude-haiku-5-5:high
     smol:
       - openai-codex/gpt-6-luna:medium
@@ -182,7 +193,7 @@ retry:
     tiny:
       - openai-codex/gpt-6-luna:low
     vision:
-      - openai-codex/gpt-6.1-sol:medium
+      - openai-codex/gpt-6.2-sol:medium
     # Overnight cover when ChatGPT quota runs out. Works only because
     # models.yml disables Sol's native compaction (see note there).
     advisor:

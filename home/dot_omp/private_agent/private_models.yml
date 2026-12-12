@@ -8,6 +8,6 @@ providers:
       # exhaustion. Without native compaction Sol falls through to
       # snapcompact/handoff, whose readable history Claude can take over.
       # Also applies when the default/plan/task roles fall back to Sol.
-      gpt-6.1-sol:
+      gpt-6.2-sol:
         remoteCompaction:
           enabled: false
