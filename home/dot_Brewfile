@@ -85,6 +85,7 @@ cask "roon", args: { require_sha: false }                  # Music player
 cask "sdformatter", args: { require_sha: false }           # SD memory card formatter
 cask "send-to-kindle", args: { require_sha: false }        # Tool for sending personal documents to Kindles
 cask "slack"                                               # Team communication and collaboration software
+cask "tailscale-app"                                       # VPN client
 cask "visual-studio-code"                                  # Code editor
 cask "vuescan"                                             # Scanner manager
 cask "vlc"                                                 # Media player
