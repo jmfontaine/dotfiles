@@ -2,15 +2,17 @@
 # with `--config` when `git config agent.ompConfig` points here. Interactive sessions do
 # not load it.
 #
-# Workers write code with Opus, so their pre-commit reviewer comes from another model
-# family: GPT-6.3 Astra shares fewer of the author's blind spots, and it bills to the
-# ChatGPT quota instead of the Claude weekly limit that the workers' main loops already
-# drain. The comma list is a per-spawn fallback chain: once ChatGPT quota runs out,
-# reviews continue on Opus, which unlike the interactive fallback (Fable) doesn't draw
-# on the separate Fable cap overnight.
+# Keep the author on Claude and both reviewers on ChatGPT, independent of the
+# interactive default. The launcher enables the final advisor with --advisor.
+modelRoles:
+  default: anthropic/claude-opus-5-6:high
+  plan: anthropic/claude-fable-5-2:high
+  advisor: openai-codex/gpt-6.2-sol:high
+
+# If ChatGPT is unavailable, keep reviews off the separate Fable allowance overnight.
 task:
   agentModelOverrides:
-    reviewer: "openai-codex/gpt-6.3-astra:xhigh, anthropic/claude-opus-5-5:high"
+    reviewer: "openai-codex/gpt-6.3-astra:xhigh, anthropic/claude-opus-5-6:high"
 # Workers report through the launcher's watcher, and the supervising session tells
 # the user when they are needed, so workers never notify on their own.
 completion:
@@ -25,9 +27,18 @@ error:
 # model.
 retry:
   fallbackOn: usage-limit
+  fallbackChains:
+    default:
+      - openai-codex/gpt-6.2-sol:high
+      - anthropic/claude-sonnet-5-6:high
+    plan:
+      - openai-codex/gpt-6.2-sol:xhigh
+    advisor:
+      - anthropic/claude-sonnet-5-6:high
+
 # Opus has a 1M window, so the default trigger (window less a 15% reserve) never fired:
 # workers ran at 250-590K tokens of context, and re-reading that cache was about two
 # thirds of their main-loop cost. Compact at a fixed 300K instead of config.yml's 400K.
 compaction:
   modelThresholds:
-    "anthropic/claude-opus-5-5": "f300000"
+    "anthropic/claude-opus-5-6": "f300000"

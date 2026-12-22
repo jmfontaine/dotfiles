@@ -1,0 +1,21 @@
+# Compare Claude with the interactive Astra setup:
+# omp --config ~/.omp/agent/anthropic.yml
+modelRoles:
+  default: anthropic/claude-opus-5-6:high
+  plan: anthropic/claude-fable-5-2:high
+  advisor: openai-codex/gpt-6.2-sol:high
+
+# Review Opus with Astra, keeping Fable as the backup for interactive reviews.
+task:
+  agentModelOverrides:
+    reviewer: "openai-codex/gpt-6.3-astra:xhigh, anthropic/claude-fable-5-2:xhigh"
+
+retry:
+  fallbackChains:
+    default:
+      - openai-codex/gpt-6.2-sol:high
+      - anthropic/claude-sonnet-5-6:high
+    plan:
+      - openai-codex/gpt-6.2-sol:xhigh
+    advisor:
+      - anthropic/claude-sonnet-5-6:high

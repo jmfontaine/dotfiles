@@ -1,7 +1,6 @@
-# Claude Max 20x + ChatGPT Pro Lite. Behavior notes: omp 18.x, Nov 2026.
-#
-# Profile: quality-first, no manual escalation. Opus 5.5 at high drives the
-# main loop; effort is set once per role and never needs a per-turn decision.
+# Claude Max 20x + ChatGPT Pro Lite. Astra drives interactive sessions.
+# anthropic.yml switches interactive work to Claude; worker.yml is for
+# unattended workers. Each profile pairs the author with independent reviewers.
 
 setupVersion: 3
 
@@ -53,7 +52,7 @@ commit:
 # so a return after a break doesn't re-send it cold. worker.yml sets 300K for workers.
 compaction:
   modelThresholds:
-    "anthropic/claude-opus-5-5": "f400000"
+    "anthropic/claude-opus-5-6": "f400000"
   idleEnabled: true
   idleThresholdTokens: 150000
 
@@ -75,18 +74,14 @@ memory:
 dev:
   autoqaConsent: denied
 
-# `server-side-fallback-2026-06-01` beta. omp sends it only for direct-Anthropic
-# Fable/Mythos requests: on a safety-classifier block Anthropic may retry
-# server-side with claude-opus-5 instead of the request hard-failing.
-# Relevant because `plan` and `slow` are Fable 5.2. Sonnet 5.5 supports the beta
-# too, but omp doesn't send it there, so `task` and `vision` are unaffected.
+# Allow Anthropic to retry eligible requests server-side after a classifier block.
 providers:
   anthropic:
     serverSideFallback: true
 
 # Spend a saved rate-limit reset automatically once an account has been blocked for an
 # hour (`minBlockedMinutes`, default 60), so unattended overnight runs don't stall, and
-# saved resets don't expire unused. Fable has its own key: `plan` and `slow` run on it.
+# saved resets don't expire unused. Fable has its own reset for reviews and `slow`.
 # Quoted: bare `yes` is a YAML 1.1 boolean.
 codexResets:
   autoRedeem5h: "yes"
@@ -96,57 +91,23 @@ claudeResets:
   autoRedeemWeekly: "yes"
   autoRedeemFable: "yes"
 
-# Reviews come from another model family than the Opus author: GPT-6.3 Astra shares
-# fewer of its blind spots and bills to the ChatGPT quota. Astra rather than Sol: since
-# 6.3, OpenAI counts Astra against the plan allowance at about Sol's rate (its estimate
-# is 18-150 messages per five-hour window on Plus, against 17-180 for GPT-6.2 Sol). Go
-# back to `openai-codex/gpt-6.2-sol:xhigh` if OpenAI withdraws that. Fable takes over
-# once the ChatGPT quota runs out. worker.yml keeps its own chain for unattended workers.
+# Review Astra's work with Claude. Keep Fable first for independent reviews,
+# with Opus available when the separate Fable allowance runs out.
 task:
   agentModelOverrides:
-    reviewer: "openai-codex/gpt-6.3-astra:xhigh, anthropic/claude-fable-5-2:xhigh"
+    reviewer: "anthropic/claude-fable-5-2:xhigh, anthropic/claude-opus-5-6:high"
 
 modelRoles:
-  # Opus 5.5: newer and cheaper than Opus 5 ($4/$20 vs $5/$25 per MTok).
-  # High effort so hard turns get depth without `ultrathink`; adaptive
-  # thinking keeps easy turns short. Shares the general `anthropic:7d`
-  # bucket with plan/task; only Fable has its own weekly-scoped cap
-  # (`anthropic:7d:fable`).
-  # Not GPT-6.3 Astra, although OpenAI tripled its allowance in December 2026.
-  # Its system card reports that it more often proceeds without asking when
-  # permission is required, and `approvalMode: yolo` leaves the rules in
-  # AGENTS.md as the only brake on the main loop. Its window is 272K against
-  # Opus's 1M, and omp 19.5.1 has no authored pricing or compat rules for it.
-  default: anthropic/claude-opus-5-5:high
+  default: openai-codex/gpt-6.3-astra:high
+  # Planning is infrequent and sets the direction for the whole task.
+  plan: openai-codex/gpt-6.3-astra:xhigh
 
-  # Fable 5.2 plans: Anthropic reports good results with it as planner and
-  # orchestrator. Low-volume, so it fits the separate weekly Fable cap and
-  # keeps planning off the general bucket. `high` is where Fable 5.2 gets most
-  # of its gain; above it, gains are uneven.
-  plan: anthropic/claude-fable-5-2:high
-
-  # Escalation should differ in model, not just in effort: Opus 5.5 at :max
-  # shares its blind spots — and its quota bucket — with the default role.
-  # Fable 5.2 is the higher-tier line (2.5x Opus 5.5 list price) and bills
-  # to the separate weekly Fable cap, so escalating never starves the main
-  # loop. The bundled `reviewer` agent (`model: @slow`) is overridden above.
-  # xhigh, not max: Anthropic positions max for open-ended science and math,
-  # at many more tokens than xhigh. At xhigh Fable 5.2 may start subagents to
-  # review its own work; drop to high if that drains the Fable cap.
-  # Mythos 5.2 is limited to organizations in Anthropic's verification
-  # programs, so not an option here.
+  # Escalate to another model family rather than just raising Astra's effort.
   slow: anthropic/claude-fable-5-2:xhigh
 
-  # Subagent fan-out multiplies across parallel workers, so Sonnet rather
-  # than Opus, at the same effort as the main loop that dispatches it.
-  # Sonnet 5.5: same $2/$10 as Sonnet 5, half-price cache reads. Its effort
-  # levels are recalibrated (Anthropic suggests medium for well-specified
-  # agentic work); high kept to avoid per-task escalation decisions.
-  # Note: Sonnet 5.5, Fable and Mythos reject forced tool choice (omp
-  # downgrades to `auto`), so schema-bound `completion(model=...)` on
-  # "task", "plan" or "slow" can answer in prose and fail structured-output
-  # validation.
-  task: anthropic/claude-sonnet-5-5:high
+  # Fan-out multiplies across parallel workers. Use Sonnet rather than Opus
+  # for delegated work, at high effort even when no one is supervising.
+  task: anthropic/claude-sonnet-5-6:high
 
   # Haiku 5.5: $0.10/$0.50 (vs Haiku 4.5's $1/$5), adaptive thinking with
   # effort low..max (no `minimal`). `smol` also backs the bundled `scout` and
@@ -159,28 +120,21 @@ modelRoles:
   commit: anthropic/claude-haiku-5-5:low
   tiny: anthropic/claude-haiku-5-5:low
 
-  vision: anthropic/claude-sonnet-5-5:medium
+  vision: anthropic/claude-sonnet-5-6:medium
 
-  # Cross-vendor by design: a Claude advisor shares blind spots with a
-  # Claude default, which is the correlated-failure case a watchdog exists
-  # to catch. GPT-6.2 Sol rather than GPT-6.3 Astra: the final reviewer
-  # follows a whole run, and Sol's 500K window (Astra: 272K) means fewer
-  # advisor compactions.
-  advisor: openai-codex/gpt-6.2-sol:high
+  # The optional final advisor checks the whole run, not just the diff.
+  advisor: anthropic/claude-opus-5-6:high
 
 retry:
   modelFallback: true
   fallbackChains:
-    # Fire on ordinary 429s and provider errors, not only quota exhaustion.
-    # Fallbacks keep the primary's effort. GPT-6.2 Sol stands in for Opus,
-    # Sonnet and Fable as planner: its 500K window takes over a long session
-    # where GPT-6.3 Astra's 272K would have to compact first. Astra stands in
-    # for Fable only on `slow`, where depth matters more than window.
+    # Try Sol for Astra-specific failures, then Opus if ChatGPT is unavailable.
     default:
       - openai-codex/gpt-6.2-sol:high
-      - anthropic/claude-sonnet-5-5:high
+      - anthropic/claude-opus-5-6:high
     plan:
       - openai-codex/gpt-6.2-sol:xhigh
+      - anthropic/claude-opus-5-6:xhigh
     slow:
       - openai-codex/gpt-6.3-astra:xhigh
     task:
@@ -194,10 +148,8 @@ retry:
       - openai-codex/gpt-6-luna:low
     vision:
       - openai-codex/gpt-6.2-sol:medium
-    # Overnight cover when ChatGPT quota runs out. Works only because
-    # models.yml disables Sol's native compaction (see note there).
     advisor:
-      - anthropic/claude-sonnet-5-5:high
+      - openai-codex/gpt-6.2-sol:high
 
 update:
   auto: false
