@@ -43,6 +43,18 @@
   make the change, report it, and commit when I ask. Amending an unpushed commit you
   made needs no question. Merges, releases, force pushes and anything else that
   rewrites pushed history stay mine: ask.
+- Worktrees share the machine. Stop only a job you started, by its job handle or
+  a process ID you verified still belongs to it. Never stop processes by name or
+  pattern. Give experiments a timeout and cap iterations, files and bytes before
+  starting them. Give reviewers and other agents the same limits.
+- Keep offline checks offline, including reproductions and child processes. Use
+  synthetic credentials and a fake service or transport. Check isolation inside
+  each new environment before running a command that could use my account. If
+  isolation fails, stop that check, not the other work.
+- Tell me immediately if a command may have reached a real service by mistake,
+  affected another job or changed something outside its scope, even if you undid
+  it. Say what happened, what is uncertain and what you did about it. Report it
+  through the supervising session when there is one. Never include credentials.
 - For a step I run in a browser console, such as AWS CloudShell, give me a script file
   to upload and run. Pasting a block into it does not work.
 - Agent skills live in /Users/jmf/Projects/Personal/agent-skills/skills/<name>.
