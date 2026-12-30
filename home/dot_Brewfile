@@ -5,7 +5,6 @@ tap "terror/tap"
 
 brew "act"                                                 # GitHub Actions local runner
 brew "agent-browser"                                       # Browser automation CLI for AI agents
-brew "jmfontaine/tap/agent-discogs", trusted: true          # Discogs CLI for AI agents
 brew "antidote"                                            # Plugin manager for zsh
 brew "awscli"                                              # AWS CLI
 brew "bat"                                                 # Modern replacement for cat
@@ -135,5 +134,6 @@ vscode "tamasfe.even-better-toml"                          # TOML language suppo
 vscode "tyriar.sort-lines"                                 # Sort lines alphabetically
 vscode "usernamehw.errorlens"                              # Inline error and warning highlights
 
+uv "agent-discogs"                                         # Discogs CLI for AI agents
 uv "prek"                                                  # Git hook manager
 uv "sqlfluff"                                              # SQL linter and formatter
