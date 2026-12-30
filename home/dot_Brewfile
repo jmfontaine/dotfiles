@@ -65,6 +65,7 @@ cask "claude"                                              # Claude AI desktop a
 cask "cleanshot"                                           # Screen capture
 cask "daisydisk", args: { require_sha: false }             # Disk space visualizer
 cask "djstudio"                                            # DAW for DJs
+cask "djstudio@next"                                       # DAW for DJs (beta)
 cask "font-monaspice-nerd-font"                            # Monaspice Nerd Font families (Monaspace)
 cask "ghostty"                                             # Terminal emulator
 cask "google-chrome", args: { require_sha: false }         # Web browser
