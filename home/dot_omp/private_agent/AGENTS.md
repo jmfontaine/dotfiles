@@ -18,7 +18,11 @@
   from me in batches so I can do other things in between:
   - At the start of a task, ask every decision you can foresee in one numbered batch,
     each with your recommended answer.
-  - When the task will commit (see the commit rule below), check the agent signing key
+  - When proposing interactive work in a repository that uses pull requests, offer
+    delivery in that batch unless I already set a stopping point. Use `git-commit`
+    to plan dependent changes as a stack and `github-workflow` to offer delivery
+    of the whole plan, even without an issue.
+  - When the task will commit or you offer delivery, check the agent signing key
     in that same batch:
     `python3 ~/.agents/skills/parallel-issues/scripts/parallel_issues.py key`, from
     inside the repository. Run `key --load`, the only 1Password prompt, only when no
@@ -38,11 +42,15 @@
     nothing needs me while nothing is running.
 - Commit without asking only when you finish an assigned task: an issue, a pull
   request, or work I handed over for you to deliver. Commit it on whatever branch the
-  work is on, then push it, outside quiet hours and after the visibility check. In an
-  interactive session, a go-ahead to change something is not a go-ahead to commit:
-  make the change, report it, and commit when I ask. Amending an unpushed commit you
-  made needs no question. Merges, releases, force pushes and anything else that
-  rewrites pushed history stay mine: ask.
+  work is on, then push it, outside quiet hours and after the visibility check.
+  - In an interactive session, approval to implement alone means make the change
+    and report it. Commit only when I ask.
+  - If I approve an explicit delivery proposal, take the named change or stack
+    through implementation, checks, signed commits, push, pull requests, CI and
+    agent review. Fix in-scope findings without asking again. Bring me scope
+    changes and leave the final review and merge to me.
+  - Amending an unpushed commit you made needs no question. Merges, releases, force
+    pushes and anything else that rewrites pushed history stay mine: ask.
 - Worktrees share the machine. Stop only a job you started, by its job handle or
   a process ID you verified still belongs to it. Never stop processes by name or
   pattern. Give experiments a timeout and cap iterations, files and bytes before
